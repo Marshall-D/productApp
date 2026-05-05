@@ -6,10 +6,11 @@ import {
   TouchableOpacity,
   Image,
   ScrollView,
-  Alert,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useProducts } from '../hooks/useProducts';
+import { OperationSuccessModal } from './OperationSuccessModal';
+import { ValidationModal } from './ValidationModal';
 
 export const ProductForm: React.FC<{ onProductAdded?: () => void }> = ({
   onProductAdded,
@@ -18,13 +19,23 @@ export const ProductForm: React.FC<{ onProductAdded?: () => void }> = ({
   const [productPrice, setProductPrice] = useState('');
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [validationMessage, setValidationMessage] = useState('');
+  const [validationTitle, setValidationTitle] = useState('Validation Error');
+  const [showValidationModal, setShowValidationModal] = useState(false);
+  const [showAddSuccessModal, setShowAddSuccessModal] = useState(false);
 
   const { handleAddProduct, canAddMore } = useProducts();
+
+  const openValidationModal = (message: string, title = 'Validation Error') => {
+    setValidationTitle(title);
+    setValidationMessage(message);
+    setShowValidationModal(true);
+  };
 
   const pickImage = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert('Permission needed', 'Please grant camera roll permissions');
+      openValidationModal('Please grant camera roll permissions', 'Permission Needed');
       return;
     }
 
@@ -42,18 +53,18 @@ export const ProductForm: React.FC<{ onProductAdded?: () => void }> = ({
 
   const handleAddProduct_Click = async () => {
     if (!productName.trim()) {
-      Alert.alert('Validation', 'Please enter a product name');
+      openValidationModal('Please enter a product name');
       return;
     }
 
     if (!productPrice.trim()) {
-      Alert.alert('Validation', 'Please enter a price');
+      openValidationModal('Please enter a price');
       return;
     }
 
     const price = parseFloat(productPrice);
     if (isNaN(price) || price <= 0) {
-      Alert.alert('Validation', 'Please enter a valid price');
+      openValidationModal('Please enter a valid price');
       return;
     }
 
@@ -70,13 +81,13 @@ export const ProductForm: React.FC<{ onProductAdded?: () => void }> = ({
         setProductName('');
         setProductPrice('');
         setSelectedImage(null);
-        Alert.alert('Success', 'Product added successfully!');
+        setShowAddSuccessModal(true);
         onProductAdded?.();
       } else {
-        Alert.alert('Limit Reached', 'You can only add up to 5 products');
+        openValidationModal('You can only add up to 5 products', 'Limit Reached');
       }
     } catch (error) {
-      Alert.alert('Error', 'Failed to add product. Please try again.');
+      openValidationModal('Failed to add product. Please try again.', 'Error');
       console.log('[v0] Error adding product:', error);
     } finally {
       setIsLoading(false);
@@ -84,12 +95,13 @@ export const ProductForm: React.FC<{ onProductAdded?: () => void }> = ({
   };
 
   return (
-    <ScrollView className="flex-1 bg-white px-6 py-8">
-      {/* Header */}
-      <Text className="text-3xl font-bold text-gray-900 mb-2">Add Product</Text>
-      <Text className="text-gray-500 mb-8">
-        Create a new product with name, price, and photo
-      </Text>
+    <>
+      <ScrollView className="flex-1 bg-white px-6 pt-14 pb-8">
+        {/* Header */}
+        <Text className="text-3xl font-bold text-gray-900 mb-2">Add Product</Text>
+        <Text className="text-gray-500 mb-8">
+          Create a new product with name, price, and photo
+        </Text>
 
       {/* Image Picker */}
       <TouchableOpacity
@@ -132,7 +144,7 @@ export const ProductForm: React.FC<{ onProductAdded?: () => void }> = ({
       {/* Product Price Input */}
       <View className="mb-8">
         <Text className="text-sm font-semibold text-gray-700 mb-2">
-          Price ($)
+          Price (₦)
         </Text>
         <TextInput
           placeholder="Enter price"
@@ -163,13 +175,31 @@ export const ProductForm: React.FC<{ onProductAdded?: () => void }> = ({
         </Text>
       </TouchableOpacity>
 
-      {!canAddMore() && (
-        <View className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <Text className="text-red-700 font-semibold text-center">
-            Product limit reached (5/5)
-          </Text>
-        </View>
-      )}
-    </ScrollView>
+        {!canAddMore() && (
+          <View className="bg-red-50 border border-red-200 rounded-lg p-4">
+            <Text className="text-red-700 font-semibold text-center">
+              Product limit reached (5/5)
+            </Text>
+          </View>
+        )}
+      </ScrollView>
+
+      <ValidationModal
+        visible={showValidationModal}
+        title={validationTitle}
+        message={validationMessage}
+        onClose={() => setShowValidationModal(false)}
+        onRequestClose={() => setShowValidationModal(false)}
+      />
+
+      <OperationSuccessModal
+        visible={showAddSuccessModal}
+        title="Product Added"
+        message="Product added successfully."
+        primaryLabel="OK"
+        onClose={() => setShowAddSuccessModal(false)}
+        onRequestClose={() => setShowAddSuccessModal(false)}
+      />
+    </>
   );
 };

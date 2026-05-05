@@ -45,3 +45,5 @@ app-example
 # local docs
 implementation_walkthrough.md
 architecture*.md
+ARCHITECTURE.md
+IMPLEMENTATION_WALKTHROUGH.md
