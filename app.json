@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Allow ProductApp to use your camera to take product photos.",
+        "NSPhotoLibraryUsageDescription": "Allow ProductApp to access your photo library to choose product images."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -26,6 +30,13 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow ProductApp to access your photos so you can choose product images.",
+          "cameraPermission": "Allow ProductApp to use your camera to take product photos."
+        }
+      ],
       [
         "expo-splash-screen",
         {
