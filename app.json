@@ -13,7 +13,8 @@
       "infoPlist": {
         "NSCameraUsageDescription": "Allow ProductApp to use your camera to take product photos.",
         "NSPhotoLibraryUsageDescription": "Allow ProductApp to access your photo library to choose product images."
-      }
+      },
+      "bundleIdentifier": "com.dave840.ProductApp"
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +23,10 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.dave840.ProductApp"
+      "package": "com.dave840.ProductApp",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "output": "static",
